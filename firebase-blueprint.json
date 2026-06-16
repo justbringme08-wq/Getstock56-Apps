@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "SearchHistory": {
+      "title": "SearchHistory",
+      "description": "Log of AI generated scroll-stopping hooks based on product details",
+      "type": "object",
+      "properties": {
+        "productInfo": {
+          "type": "string",
+          "description": "The product or service description entered by the user"
+        },
+        "tone": {
+          "type": "string",
+          "description": "The persuasion style/tone of the generated hooks"
+        },
+        "language": {
+          "type": "string",
+          "description": "Output language (e.g., Tagalog or English)"
+        },
+        "hooks": {
+          "type": "array",
+          "description": "The list of 4 AI-generated hooks"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp indicating when the search was executed"
+        }
+      },
+      "required": ["productInfo", "tone", "hooks", "createdAt"]
+    },
+    "UgcBrief": {
+      "title": "UgcBrief",
+      "description": "A creative campaign briefing doc submitted by a brand for creators",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "description": "The brand or company name"
+        },
+        "productName": {
+          "type": "string",
+          "description": "The specific product targeted for marketing"
+        },
+        "productLink": {
+          "type": "string",
+          "description": "An optional URL linking to the product storefront"
+        },
+        "briefGoal": {
+          "type": "string",
+          "description": "Main advertising objective (e.g., Direct Sales, Viral Hook)"
+        },
+        "creatorVibe": {
+          "type": "string",
+          "description": "Desired creator demographic or stylistic delivery"
+        },
+        "hookStyle": {
+          "type": "string",
+          "description": "Main scroll-stop hook template to build the video around"
+        },
+        "customInstructions": {
+          "type": "string",
+          "description": "Highly descriptive scene-by-scene script or details"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp indicate brief submission"
+        }
+      },
+      "required": ["brandName", "productName", "createdAt"]
+    },
+    "CreatorApplication": {
+      "title": "CreatorApplication",
+      "description": "An influencer or content creator application to join the GETSTOCK56 creator roster",
+      "type": "object",
+      "properties": {
+        "creatorName": {
+          "type": "string",
+          "description": "Creator full or display identity name"
+        },
+        "socialHandle": {
+          "type": "string",
+          "description": "Social media username (without leading @)"
+        },
+        "socialPlatform": {
+          "type": "string",
+          "description": "Primary creator platform (e.g., TikTok, Instagram Reels)"
+        },
+        "portfolioUrl": {
+          "type": "string",
+          "description": "Google Drive or direct link to past video samples"
+        },
+        "creatorVibe": {
+          "type": "string",
+          "description": "The creator stylistic category/genre"
+        },
+        "pitch": {
+          "type": "string",
+          "description": "Persuasive motivation why the brand should cast them"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Roster application timestamp"
+        }
+      },
+      "required": ["creatorName", "socialHandle", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/searches/{searchId}": {
+      "schema": "SearchHistory",
+      "description": "Active global collection storing creative ad hook generation histories"
+    },
+    "/briefs/{briefId}": {
+      "schema": "UgcBrief",
+      "description": "Collection storing UGC video briefs created by brands"
+    },
+    "/applications/{applicationId}": {
+      "schema": "CreatorApplication",
+      "description": "Roster database tracking influencer applications to match with brand campaigns"
+    }
+  }
+}

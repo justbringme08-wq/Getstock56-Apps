@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Standard check functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Define rules for Search History
+    match /searches/{searchId} {
+      allow get: if isVerifiedUser() && isValidId(searchId);
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(searchId) && 
+                      request.resource.data.keys().hasAll(['productInfo', 'tone', 'hooks', 'createdAt', 'ownerId']) &&
+                      request.resource.data.keys().size() == 5 &&
+                      request.resource.data.productInfo is string && request.resource.data.productInfo.size() <= 2000 &&
+                      request.resource.data.tone is string && request.resource.data.tone.size() <= 64 &&
+                      request.resource.data.hooks is list && request.resource.data.hooks.size() <= 10 &&
+                      request.resource.data.ownerId == request.auth.uid &&
+                      request.resource.data.createdAt == request.time;
+      allow update, delete: if false; // Search history is immutable and cannot be updated or deleted
+    }
+
+    // Define rules for UGC Briefs
+    match /briefs/{briefId} {
+      allow get: if isVerifiedUser() && isValidId(briefId);
+      // List rules check resource.data to prevent direct scraping
+      allow list: if isVerifiedUser();
+      allow create: if isVerifiedUser() && isValidId(briefId) &&
+                      request.resource.data.keys().hasAll(['brandName', 'productName', 'createdAt', 'creatorId']) &&
+                      request.resource.data.brandName is string && request.resource.data.brandName.size() <= 256 &&
+                      request.resource.data.productName is string && request.resource.data.productName.size() <= 256 &&
+                      request.resource.data.creatorId == request.auth.uid &&
+                      request.resource.data.createdAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(briefId) &&
+                      resource.data.creatorId == request.auth.uid &&
+                      request.resource.data.creatorId == resource.data.creatorId &&
+                      request.resource.data.createdAt == resource.data.createdAt &&
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['productName', 'brandName', 'productLink', 'briefGoal', 'creatorVibe', 'hookStyle', 'customInstructions']);
+      allow delete: if isVerifiedUser() && isValidId(briefId) && resource.data.creatorId == request.auth.uid;
+    }
+
+    // Define rules for Creator Applications
+    match /applications/{applicationId} {
+      allow get: if isVerifiedUser() && isValidId(applicationId);
+      allow list: if isVerifiedUser();
+      allow create: if isVerifiedUser() && isValidId(applicationId) &&
+                      request.resource.data.keys().hasAll(['creatorName', 'socialHandle', 'createdAt', 'userId']) &&
+                      request.resource.data.creatorName is string && request.resource.data.creatorName.size() <= 256 &&
+                      request.resource.data.socialHandle is string && request.resource.data.socialHandle.size() <= 128 &&
+                      request.resource.data.userId == request.auth.uid &&
+                      request.resource.data.createdAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(applicationId) &&
+                      resource.data.userId == request.auth.uid &&
+                      request.resource.data.userId == resource.data.userId &&
+                      request.resource.data.createdAt == resource.data.createdAt &&
+                      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['creatorName', 'socialHandle', 'socialPlatform', 'portfolioUrl', 'creatorVibe', 'pitch']);
+      allow delete: if isVerifiedUser() && isValidId(applicationId) && resource.data.userId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "GetStock56 Landing Page",
+  "description": "Universal Growth Agency for TikTok and Meta ad strategies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
